@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ymXDZXKOD0BMeqsZT1wEJ"
+uri = "file://jira-pocket-windows.zip"
+type = "unspecified"
+title = "Jira in Your Pocket — Windows Setup"
