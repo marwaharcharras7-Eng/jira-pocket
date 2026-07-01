@@ -131,7 +131,7 @@ export default function DashboardPage() {
                     <Cell key={i} fill={STATUS_COLORS[entry.name] ?? `oklch(0.65 0.15 ${200 + i * 40})`} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: "8px", fontSize: "12px" }} />
+                <Tooltip contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: "8px", fontSize: "12px", color: "var(--color-foreground)" }} />
               </PieChart>
             </ResponsiveContainer>
             <div className="flex flex-wrap gap-2 mt-2">
@@ -152,7 +152,7 @@ export default function DashboardPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                 <XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--color-muted-foreground)" }} />
                 <YAxis tick={{ fontSize: 10, fill: "var(--color-muted-foreground)" }} />
-                <Tooltip contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: "8px", fontSize: "12px" }} />
+                <Tooltip contentStyle={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: "8px", fontSize: "12px", color: "var(--color-foreground)" }} />
                 <Bar dataKey="open" fill="oklch(0.68 0.20 255)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

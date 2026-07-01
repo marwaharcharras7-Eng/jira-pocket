@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Bell, Check, ExternalLink } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/auth";
@@ -11,11 +11,24 @@ type Notification = { id: string; type: string; title: string; message: string; 
 export function NotificationBell() {
   const { profile } = useAuth();
   const [items, setItems] = useState<Notification[]>([]);
+  const synced = useRef(false);
   const unread = items.filter((i) => !i.read).length;
 
   useEffect(() => {
     if (!profile) return;
-    api.getNotifications().then(setItems).catch(() => {});
+
+    async function init() {
+      if (!synced.current) {
+        synced.current = true;
+        try {
+          const r = await api.syncNotifications();
+          if (r?.items) { setItems(r.items); return; }
+        } catch {}
+      }
+      api.getNotifications().then(setItems).catch(() => {});
+    }
+
+    init();
     const interval = setInterval(() => api.getNotifications().then(setItems).catch(() => {}), 30000);
     return () => clearInterval(interval);
   }, [profile]);
@@ -29,6 +42,12 @@ export function NotificationBell() {
     await api.markRead(id).catch(() => {});
     setItems((cur) => cur.map((i) => (i.id === id ? { ...i, read: true } : i)));
   }
+
+  const typeIcon: Record<string, string> = {
+    warning: "🟡",
+    info: "🔵",
+    suggestion_approved: "✅",
+  };
 
   return (
     <Popover>
@@ -45,7 +64,7 @@ export function NotificationBell() {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
         <div className="flex items-center justify-between p-3 border-b border-border">
-          <h3 className="text-sm font-semibold">Notifications</h3>
+          <h3 className="text-sm font-semibold text-foreground">Notifications</h3>
           {unread > 0 && (
             <button onClick={markAllRead} className="text-xs text-primary hover:underline flex items-center gap-1">
               <Check className="size-3" /> Mark all read
@@ -53,18 +72,26 @@ export function NotificationBell() {
           )}
         </div>
         <div className="max-h-96 overflow-y-auto">
-          {items.length === 0 && <div className="p-6 text-center text-sm text-muted-foreground">No notifications yet</div>}
+          {items.length === 0 && (
+            <div className="p-6 text-center text-sm text-muted-foreground">No notifications yet</div>
+          )}
           {items.map((n) => {
             const detailHref = n.link && n.link.startsWith("/notifications/") ? n.link : null;
             return (
-              <div key={n.id} className={`px-3 py-2.5 border-b border-border last:border-b-0 hover:bg-accent/50 transition-colors ${!n.read ? "bg-primary/5" : ""}`}>
+              <div key={n.id}
+                className={`px-3 py-2.5 border-b border-border last:border-b-0 hover:bg-accent transition-colors ${!n.read ? "bg-primary/5" : ""}`}>
                 <button onClick={() => markRead(n.id)} className="w-full text-left">
                   <div className="flex items-start gap-2">
                     {!n.read && <span className="mt-1.5 size-2 rounded-full bg-primary shrink-0" />}
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium">{n.title}</div>
-                      <div className="text-xs text-muted-foreground line-clamp-2">{n.message}</div>
-                      <div className="text-[10px] text-muted-foreground mt-1">{formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}</div>
+                      <div className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                        <span>{typeIcon[n.type] ?? "🔔"}</span>
+                        <span>{n.title}</span>
+                      </div>
+                      <div className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{n.message}</div>
+                      <div className="text-[10px] text-muted-foreground mt-1">
+                        {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
+                      </div>
                     </div>
                   </div>
                 </button>

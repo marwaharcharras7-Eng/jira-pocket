@@ -42,6 +42,7 @@ export const api = {
   approveSuggestion: (data: any) => req<any>("/jira/approve-suggestion", { method: "POST", body: JSON.stringify(data) }),
   getIssueDetail: (key: string) => req<any>(`/jira/issue/${key}`),
   getNotifications: () => req<any[]>("/notifications"),
+  syncNotifications: () => req<any>("/notifications/sync", { method: "POST" }),
   markAllRead: () => req<any>("/notifications/mark-all-read", { method: "POST" }),
   markRead: (id: string) => req<any>(`/notifications/${id}/read`, { method: "POST" }),
   listPreventivePlans: () => req<any[]>("/preventive"),
