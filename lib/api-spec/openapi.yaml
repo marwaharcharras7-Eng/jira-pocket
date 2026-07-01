@@ -1,0 +1,877 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Jira in Your Pocket API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+  - name: auth
+  - name: jira
+  - name: notifications
+  - name: preventive
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/profile:
+    get:
+      operationId: getProfile
+      tags: [auth]
+      summary: Get current user profile and role
+      responses:
+        "200":
+          description: Profile and role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+    patch:
+      operationId: updateProfile
+      tags: [auth]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+
+  /auth/role:
+    post:
+      operationId: setRole
+      tags: [auth]
+      summary: Set user role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleInput"
+      responses:
+        "200":
+          description: Role set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleResult"
+        "401":
+          description: Unauthorized
+
+  /jira/issues:
+    get:
+      operationId: getIssues
+      tags: [jira]
+      summary: Get issues scoped to viewer role
+      responses:
+        "200":
+          description: Issues
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssuesList"
+        "401":
+          description: Unauthorized
+
+  /jira/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [jira]
+      summary: Dashboard analytics
+      responses:
+        "200":
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardData"
+        "401":
+          description: Unauthorized
+
+  /jira/duplicates:
+    get:
+      operationId: getDuplicates
+      tags: [jira]
+      summary: Find duplicate tickets
+      responses:
+        "200":
+          description: Duplicates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuplicateGroups"
+        "401":
+          description: Unauthorized
+
+  /jira/recurring:
+    get:
+      operationId: getRecurring
+      tags: [jira]
+      summary: Find recurring problems
+      responses:
+        "200":
+          description: Recurring
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecurringProblems"
+        "401":
+          description: Unauthorized
+
+  /jira/problem-tickets:
+    get:
+      operationId: getProblemTickets
+      tags: [jira]
+      summary: Vague/misclassified/stale tickets
+      responses:
+        "200":
+          description: Problem tickets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemTickets"
+        "401":
+          description: Unauthorized
+
+  /jira/suggestions:
+    get:
+      operationId: getSuggestions
+      tags: [jira]
+      summary: Manager suggestion tickets
+      responses:
+        "200":
+          description: Suggestions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestionTickets"
+        "401":
+          description: Unauthorized
+
+  /jira/rewrite:
+    post:
+      operationId: rewriteTicket
+      tags: [jira]
+      summary: AI rewrite a ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RewriteInput"
+      responses:
+        "200":
+          description: Rewrite result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewriteResult"
+        "401":
+          description: Unauthorized
+
+  /jira/classify:
+    post:
+      operationId: classifyTicket
+      tags: [jira]
+      summary: AI classify a ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassifyInput"
+      responses:
+        "200":
+          description: Classify result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassifyResult"
+        "401":
+          description: Unauthorized
+
+  /jira/explain-blocker:
+    post:
+      operationId: explainBlocker
+      tags: [jira]
+      summary: AI explain why ticket is stuck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlockerInput"
+      responses:
+        "200":
+          description: Explanation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockerExplanation"
+        "401":
+          description: Unauthorized
+
+  /jira/chat:
+    post:
+      operationId: askBacklog
+      tags: [jira]
+      summary: Ask AI about the backlog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "200":
+          description: AI answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatAnswer"
+        "401":
+          description: Unauthorized
+
+  /jira/approve:
+    post:
+      operationId: approveAndPush
+      tags: [jira]
+      summary: Approve AI suggestions and push to Jira
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApproveInput"
+      responses:
+        "200":
+          description: Push result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResult"
+        "401":
+          description: Unauthorized
+
+  /jira/approve-suggestion:
+    post:
+      operationId: approveSuggestion
+      tags: [jira]
+      summary: Approve manager suggestion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuggestionApprovalInput"
+      responses:
+        "200":
+          description: Approval result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResult"
+        "401":
+          description: Unauthorized
+
+  /jira/issue/{key}:
+    get:
+      operationId: getIssueDetail
+      tags: [jira]
+      summary: Get issue detail by key
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Issue detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IssueDetail"
+        "401":
+          description: Unauthorized
+
+  /notifications:
+    get:
+      operationId: getNotifications
+      tags: [notifications]
+      summary: Get notifications for current user
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NotificationItem"
+        "401":
+          description: Unauthorized
+
+  /notifications/mark-all-read:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResult"
+        "401":
+          description: Unauthorized
+
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResult"
+        "401":
+          description: Unauthorized
+
+  /preventive:
+    get:
+      operationId: listPreventivePlans
+      tags: [preventive]
+      summary: List preventive plans
+      responses:
+        "200":
+          description: Plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PreventivePlan"
+        "401":
+          description: Unauthorized
+    post:
+      operationId: createPreventivePlan
+      tags: [preventive]
+      summary: Create preventive plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreventivePlanInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PreventivePlan"
+        "401":
+          description: Unauthorized
+
+  /preventive/{id}:
+    delete:
+      operationId: deletePreventivePlan
+      tags: [preventive]
+      summary: Delete preventive plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResult"
+        "401":
+          description: Unauthorized
+
+  /preventive/{id}/toggle:
+    post:
+      operationId: togglePreventivePlan
+      tags: [preventive]
+      summary: Toggle plan active state
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TogglePlanInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResult"
+        "401":
+          description: Unauthorized
+
+  /preventive/run-now:
+    post:
+      operationId: runPreventivePlansNow
+      tags: [preventive]
+      summary: Run due preventive plans now
+      responses:
+        "200":
+          description: Run result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunPlansResult"
+        "401":
+          description: Unauthorized
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    OkResult:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+        error:
+          type: ["string", "null"]
+
+    UserProfile:
+      type: object
+      required: [id, email]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        displayName:
+          type: ["string", "null"]
+        jiraEmail:
+          type: ["string", "null"]
+        jiraAccountId:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        role:
+          type: ["string", "null"]
+
+    ProfileUpdate:
+      type: object
+      properties:
+        displayName:
+          type: ["string", "null"]
+        jiraEmail:
+          type: ["string", "null"]
+        jiraAccountId:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+
+    RoleInput:
+      type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+          enum: [manager, technician]
+
+    RoleResult:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+        role:
+          type: ["string", "null"]
+        locked:
+          type: boolean
+        error:
+          type: ["string", "null"]
+
+    IssuesList:
+      type: object
+      required: [issues, viewer]
+      properties:
+        issues:
+          type: array
+          items:
+            type: object
+        viewer:
+          type: object
+        error:
+          type: ["string", "null"]
+
+    DashboardData:
+      type: object
+      required: [duplicateGroups, recurringCount, recurringTotalTickets, machineStats, assignees, statusBreakdown, typeBreakdown, totalIssues, viewer]
+      properties:
+        health:
+          nullable: true
+          type: object
+        duplicateGroups:
+          type: integer
+        recurringCount:
+          type: integer
+        recurringTotalTickets:
+          type: integer
+        machineStats:
+          type: array
+          items:
+            type: object
+        assignees:
+          type: array
+          items:
+            type: object
+        statusBreakdown:
+          type: object
+        typeBreakdown:
+          type: object
+        totalIssues:
+          type: integer
+        viewer:
+          type: object
+        error:
+          type: ["string", "null"]
+
+    DuplicateGroups:
+      type: object
+      required: [groups, viewer]
+      properties:
+        groups:
+          type: array
+          items:
+            type: object
+        viewer:
+          type: object
+        error:
+          type: ["string", "null"]
+
+    RecurringProblems:
+      type: object
+      required: [problems, threshold, viewer]
+      properties:
+        problems:
+          type: array
+          items:
+            type: object
+        threshold:
+          type: integer
+        viewer:
+          type: object
+        error:
+          type: ["string", "null"]
+
+    ProblemTickets:
+      type: object
+      required: [vague, misclassified, stale, viewer]
+      properties:
+        vague:
+          type: array
+          items:
+            type: object
+        misclassified:
+          type: array
+          items:
+            type: object
+        stale:
+          type: array
+          items:
+            type: object
+        viewer:
+          type: object
+        error:
+          type: ["string", "null"]
+
+    SuggestionTickets:
+      type: object
+      required: [issues]
+      properties:
+        issues:
+          type: array
+          items:
+            type: object
+        error:
+          type: ["string", "null"]
+
+    RewriteInput:
+      type: object
+      required: [key, summary]
+      properties:
+        key:
+          type: string
+        summary:
+          type: string
+        description:
+          type: ["string", "null"]
+
+    RewriteResult:
+      type: object
+      properties:
+        result:
+          nullable: true
+          type: object
+        error:
+          type: ["string", "null"]
+
+    ClassifyInput:
+      type: object
+      required: [key, summary, currentType]
+      properties:
+        key:
+          type: string
+        summary:
+          type: string
+        description:
+          type: ["string", "null"]
+        currentType:
+          type: string
+
+    ClassifyResult:
+      type: object
+      properties:
+        result:
+          nullable: true
+          type: object
+        error:
+          type: ["string", "null"]
+
+    BlockerInput:
+      type: object
+      required: [key, summary, daysStuck]
+      properties:
+        key:
+          type: string
+        summary:
+          type: string
+        description:
+          type: ["string", "null"]
+        daysStuck:
+          type: number
+
+    BlockerExplanation:
+      type: object
+      properties:
+        content:
+          type: ["string", "null"]
+        error:
+          type: ["string", "null"]
+
+    ChatInput:
+      type: object
+      required: [question]
+      properties:
+        question:
+          type: string
+
+    ChatAnswer:
+      type: object
+      required: [viewer]
+      properties:
+        content:
+          type: ["string", "null"]
+        viewer:
+          type: object
+        error:
+          type: ["string", "null"]
+
+    ApproveInput:
+      type: object
+      required: [key, summary, description, labels, acceptanceCriteria]
+      properties:
+        key:
+          type: string
+        summary:
+          type: string
+        description:
+          type: string
+        labels:
+          type: array
+          items:
+            type: string
+        acceptanceCriteria:
+          type: array
+          items:
+            type: string
+        assigneeAccountId:
+          type: ["string", "null"]
+        assigneeDisplayName:
+          type: ["string", "null"]
+
+    SuggestionApprovalInput:
+      type: object
+      required: [key]
+      properties:
+        key:
+          type: string
+        suggestedPriority:
+          type: ["string", "null"]
+        suggestedClassification:
+          type: ["string", "null"]
+        suggestedAssignee:
+          type: ["string", "null"]
+        suggestedSlaMinutes:
+          type: ["number", "null"]
+
+    IssueDetail:
+      type: object
+      properties:
+        issue:
+          nullable: true
+          type: object
+        error:
+          type: ["string", "null"]
+
+    NotificationItem:
+      type: object
+      required: [id, type, title, message, read, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        link:
+          type: ["string", "null"]
+        read:
+          type: boolean
+        createdAt:
+          type: string
+
+    PreventivePlan:
+      type: object
+      required: [id, title, machineId, startAt, periodDays, periodWeeks, periodMonths, periodYears, nextRunAt, occurrencesCount, active, createdBy, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        machineId:
+          type: string
+        assigneeAccountId:
+          type: ["string", "null"]
+        startAt:
+          type: string
+        periodDays:
+          type: integer
+        periodWeeks:
+          type: integer
+        periodMonths:
+          type: integer
+        periodYears:
+          type: integer
+        nextRunAt:
+          type: string
+        lastRunAt:
+          type: ["string", "null"]
+        occurrencesCount:
+          type: integer
+        active:
+          type: boolean
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+
+    PreventivePlanInput:
+      type: object
+      required: [title, machineId, startAt, periodDays, periodWeeks, periodMonths, periodYears]
+      properties:
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        machineId:
+          type: string
+        assigneeAccountId:
+          type: ["string", "null"]
+        startAt:
+          type: string
+        periodDays:
+          type: integer
+        periodWeeks:
+          type: integer
+        periodMonths:
+          type: integer
+        periodYears:
+          type: integer
+
+    TogglePlanInput:
+      type: object
+      required: [active]
+      properties:
+        active:
+          type: boolean
+
+    RunPlansResult:
+      type: object
+      required: [created, failed, scanned]
+      properties:
+        created:
+          type: array
+          items:
+            type: object
+        failed:
+          type: array
+          items:
+            type: object
+        scanned:
+          type: integer
+        error:
+          type: ["string", "null"]

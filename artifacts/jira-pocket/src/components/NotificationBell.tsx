@@ -1,0 +1,84 @@
+import { useEffect, useState } from "react";
+import { Bell, Check, ExternalLink } from "lucide-react";
+import { Link } from "wouter";
+import { useAuth } from "@/lib/auth";
+import { api } from "@/lib/api";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { formatDistanceToNow } from "date-fns";
+
+type Notification = { id: string; type: string; title: string; message: string; link: string | null; read: boolean; createdAt: string };
+
+export function NotificationBell() {
+  const { profile } = useAuth();
+  const [items, setItems] = useState<Notification[]>([]);
+  const unread = items.filter((i) => !i.read).length;
+
+  useEffect(() => {
+    if (!profile) return;
+    api.getNotifications().then(setItems).catch(() => {});
+    const interval = setInterval(() => api.getNotifications().then(setItems).catch(() => {}), 30000);
+    return () => clearInterval(interval);
+  }, [profile]);
+
+  async function markAllRead() {
+    await api.markAllRead().catch(() => {});
+    setItems((cur) => cur.map((i) => ({ ...i, read: true })));
+  }
+
+  async function markRead(id: string) {
+    await api.markRead(id).catch(() => {});
+    setItems((cur) => cur.map((i) => (i.id === id ? { ...i, read: true } : i)));
+  }
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button aria-label="Notifications"
+          className="relative h-9 w-9 rounded-lg border border-border bg-card hover:bg-accent transition-all flex items-center justify-center text-muted-foreground hover:text-foreground">
+          <Bell className="size-4" />
+          {unread > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center">
+              {unread > 9 ? "9+" : unread}
+            </span>
+          )}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 p-0">
+        <div className="flex items-center justify-between p-3 border-b border-border">
+          <h3 className="text-sm font-semibold">Notifications</h3>
+          {unread > 0 && (
+            <button onClick={markAllRead} className="text-xs text-primary hover:underline flex items-center gap-1">
+              <Check className="size-3" /> Mark all read
+            </button>
+          )}
+        </div>
+        <div className="max-h-96 overflow-y-auto">
+          {items.length === 0 && <div className="p-6 text-center text-sm text-muted-foreground">No notifications yet</div>}
+          {items.map((n) => {
+            const detailHref = n.link && n.link.startsWith("/notifications/") ? n.link : null;
+            return (
+              <div key={n.id} className={`px-3 py-2.5 border-b border-border last:border-b-0 hover:bg-accent/50 transition-colors ${!n.read ? "bg-primary/5" : ""}`}>
+                <button onClick={() => markRead(n.id)} className="w-full text-left">
+                  <div className="flex items-start gap-2">
+                    {!n.read && <span className="mt-1.5 size-2 rounded-full bg-primary shrink-0" />}
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium">{n.title}</div>
+                      <div className="text-xs text-muted-foreground line-clamp-2">{n.message}</div>
+                      <div className="text-[10px] text-muted-foreground mt-1">{formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}</div>
+                    </div>
+                  </div>
+                </button>
+                {detailHref && (
+                  <Link to={detailHref} onClick={() => markRead(n.id)}
+                    className="mt-2 ml-4 inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline">
+                    View details <ExternalLink className="size-3" />
+                  </Link>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
